@@ -1,0 +1,38 @@
+# Planner van Bewall: elke 5 minuten één ronde (bewalls afvuren, meldingen, groepsbonus).
+# GitHub voert geplande taken soms een paar minuten later uit; dat is geen probleem,
+# want het bewall-venster (25 min) start pas als de planner hem afvuurt.
+name: tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write # enkel voor de keepalive hieronder
+concurrency:
+  group: tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --no-fund --no-audit
+      - run: node worker/tick.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # GitHub zet geplande workflows stil na 60 dagen zonder activiteit in de repo.
+      # Eén keer per dag de workflow opnieuw "aanzetten" houdt hem actief.
+      - name: Keepalive
+        if: always()
+        run: |
+          if [ "$(date -u +%H%M)" \> "0259" ] && [ "$(date -u +%H%M)" \< "0305" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/tick.yml/enable"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

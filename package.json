@@ -1,0 +1,11 @@
+{
+  "name": "bewall-planner",
+  "private": true,
+  "description": "Planner van Bewall: draait via GitHub Actions (.github/workflows/tick.yml).",
+  "engines": { "node": ">=22" },
+  "scripts": { "tick": "node worker/tick.js" },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "luxon": "^3.7.2"
+  }
+}
