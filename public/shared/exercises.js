@@ -50,15 +50,6 @@
         };
       },
     },
-    foot: {
-      name: "Korte voet",
-      emoji: "🦶",
-      weight: 1,
-      why: "Je voetboog is je eerste schokdemper.",
-      dose(w) {
-        return { variant: "blote voeten", how: "Trek je voetboog op zonder je tenen te krullen en hou 5 s vast. Daarna 3× je tenen wijd spreiden.", sets: 1, reps: Math.min(15, 6 + w), perLeg: true, secPerRep: 6 };
-      },
-    },
     pogo: {
       name: "Pogo-hops",
       emoji: "⚡",
