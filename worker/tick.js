@@ -157,6 +157,14 @@ async function notifySession(sessionRef, now) {
   return true;
 }
 
+/** Klassementen (scores/{uid}) van deze leden in al hun groepen: punten tellen overal waar je lid bent. */
+async function memberScores(tx, uids, groupId) {
+  const groups = await Promise.all(uids.map((u) => tx.get(db.collection("groups").where("memberIds", "array-contains", u))));
+  const refs = uids.flatMap((u, i) =>
+    [...new Set([groupId, ...groups[i].docs.map((d) => d.id)])].map((id) => db.collection("groups").doc(id).collection("scores").doc(u)));
+  return Promise.all(refs.map((r) => tx.get(r)));
+}
+
 /** 4. Afgelopen bewall afsluiten: deed iedereen (≥ 2 leden) mee, dan +15 voor elk lid. */
 async function finalizeBewall(bewallRef, now) {
   const groupRef = bewallRef.parent.parent;
@@ -169,13 +177,16 @@ async function finalizeBewall(bewallRef, now) {
     const done = new Set(b.completedBy || []);
     const everyone = g.memberIds.length >= 2 && g.memberIds.every((m) => done.has(m));
     const award = everyone && !b.fullGroupAwarded;
+    // Eerst alles lezen (transactie), dan schrijven.
+    const scores = award ? await memberScores(tx, g.memberIds, groupRef.id) : [];
     if (award) {
       const at = Timestamp.fromMillis(now);
       const breakdown = [{ label: "Hele groep deed mee!", points: POINTS.fullGroup }];
+      // net als een afronding in de app: de bonus telt in elk klassement waar je in staat
+      for (const sc of scores) if (sc.exists) tx.update(sc.ref, { points: FieldValue.increment(POINTS.fullGroup) });
       for (const uid of g.memberIds) {
         const pRef = db.collection("profiles").doc(uid);
         tx.set(pRef, { points: FieldValue.increment(POINTS.fullGroup) }, { merge: true });
-        tx.set(groupRef.collection("scores").doc(uid), { points: FieldValue.increment(POINTS.fullGroup) }, { merge: true });
         tx.set(pRef.collection("history").doc(), {
           at,
           groupId: groupRef.id,
