@@ -200,6 +200,7 @@
       label = `${sideLabel}${d.perLeg ? " per been" : ""}`;
     }
     return { id: realId, pic: d.pic || realId, name: ex.name, emoji: ex.emoji, why: ex.why, variant: d.variant, how: d.how, mode, seconds, label, switchAt: d.switchAt || null, week,
+      sets: mode === "reps" ? d.sets || 1 : null, reps: mode === "reps" ? d.reps : null,
       // twee kanten: elk een eigen teller (timer) of een eigen "Klaar" (herhalingen)
       sides: d.sides || (d.perLeg ? ["Linkerbeen", "Rechterbeen"] : null), sideLabel: d.perLeg ? sideLabel : null };
   }
