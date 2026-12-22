@@ -79,6 +79,96 @@
         return { mode: "timer", variant: "knieën 90°", how: "Rug plat tegen de muur, knieën boven je enkels.", seconds: s };
       },
     },
+
+    // ---- Enkel als losse oefening (bewall: false): de planner kiest ze nooit ----
+    soleus: {
+      name: "Soleus-heffingen",
+      emoji: "🦵",
+      bewall: false,
+      why: "De diepe kuitspier (soleus) draagt bij het lopen het meeste gewicht.",
+      dose(w) {
+        return { variant: "knieën gebogen", how: "Buig je knieën licht en hou ze zo. Kom traag op je tenen en zak in 3 tellen terug. Hou je vast aan de muur.", sets: 2, reps: Math.min(30, 15 + 3 * w), secPerRep: 4 };
+      },
+    },
+    lunge: {
+      name: "Lunges",
+      emoji: "🚶",
+      bewall: false,
+      why: "Kracht op één been en controle bergaf, zoals van een duin.",
+      dose(w) {
+        if (w < 3) return { variant: "achterwaarts", how: "Stap achteruit en zak tot je achterste knie bijna de grond raakt. Voorste knie boven je enkel. Afwisselend links en rechts.", sets: 2, reps: 8 + w, perLeg: true, secPerRep: 3 };
+        if (w < 6) return { variant: "voorwaarts", how: "Stap voorwaarts en zak traag. Duw je terug naar de start. Afwisselend links en rechts.", sets: 2, reps: 10 + (w - 3), perLeg: true, secPerRep: 3 };
+        return { variant: "met 2 tellen pauze onderaan", how: "Stap voorwaarts, zak en hou 2 tellen vast onderaan. Afwisselend links en rechts.", sets: 2, reps: Math.min(16, 10 + (w - 6)), perLeg: true, secPerRep: 5 };
+      },
+    },
+    hipAbd: {
+      name: "Been zijwaarts heffen",
+      emoji: "🦩",
+      bewall: false,
+      why: "Sterke heupspieren houden je knie en bekken stabiel op losse ondergrond.",
+      dose(w) {
+        return { variant: "staand", how: "Sta rechtop, hou je licht vast. Hef je gestrekte been traag zijwaarts (tenen naar voren) en laat traag zakken. Niet overhellen.", sets: 2, reps: Math.min(20, 12 + 2 * w), perLeg: true, secPerRep: 2.5 };
+      },
+    },
+    skater: {
+      name: "Skater-hops",
+      emoji: "⛸️",
+      bewall: false,
+      unlockWeek: 3,
+      why: "Zijwaartse impact en stabiliteit, zoals op zand en ongelijke grond.",
+      dose(w) {
+        return { variant: "zijwaarts van been naar been", how: "Spring zijwaarts van je linker- naar je rechterbeen en land zacht en stil op één been. Elke landing telt.", sets: 2, reps: Math.min(30, 10 + 2 * (w - 3)), secPerRep: 1.5 };
+      },
+    },
+    squatJump: {
+      name: "Squat jumps",
+      emoji: "🚀",
+      bewall: false,
+      unlockWeek: 2,
+      why: "Explosieve kracht in je benen, en zacht leren landen.",
+      dose(w) {
+        return { variant: "zacht landen", how: "Zak in een halve squat en spring recht omhoog. Land zacht op je voorvoeten en zak meteen door in de squat.", sets: 2, reps: Math.min(20, 8 + 2 * (w - 2)), secPerRep: 2.5 };
+      },
+    },
+    hop1: {
+      name: "Hoppen op één been",
+      emoji: "🐇",
+      bewall: false,
+      unlockWeek: 6,
+      why: "De zwaarste impactstap: zo vangt elk been bij het lopen je gewicht op.",
+      dose(w) {
+        return { variant: "kleine sprongetjes", how: "Kleine, snelle sprongetjes op de bal van één voet, knie licht gebogen. Stop bij pijn in scheen, enkel of achillespees.", sets: 2, reps: Math.min(25, 10 + 2 * (w - 6)), perLeg: true, secPerRep: 0.7 };
+      },
+    },
+    plank: {
+      name: "Plank",
+      emoji: "🪵",
+      bewall: false,
+      why: "Een sterke romp draagt dagenlang je rugzak.",
+      dose(w) {
+        const s = Math.min(120, 30 + 10 * w);
+        return { mode: "timer", variant: "op je onderarmen", how: "Ellebogen onder je schouders, lichaam in een rechte lijn van hoofd tot hielen. Billen niet omhoog, rug niet hol.", seconds: s };
+      },
+    },
+    sidePlank: {
+      name: "Zijplank",
+      emoji: "📐",
+      bewall: false,
+      why: "Je zijkant houdt je romp recht met een rugzak op ongelijke grond.",
+      dose(w) {
+        const per = Math.min(60, 20 + 5 * w);
+        return { mode: "timer", variant: "op je onderarm", how: `Op je zij, elleboog onder je schouder, heupen omhoog in een rechte lijn. Na ${per} s hoor je een piep: wissel van kant.`, seconds: per * 2, switchAt: per, label: `${per} s per kant` };
+      },
+    },
+    bridge: {
+      name: "Brug op één been",
+      emoji: "🌉",
+      bewall: false,
+      why: "Bil- en hamstringkracht beschermt je knieën en onderrug.",
+      dose(w) {
+        return { variant: "op je rug", how: "Lig op je rug, één voet plat, ander been gestrekt omhoog. Duw je heupen omhoog tot een rechte lijn, 1 tel vasthouden, traag zakken.", sets: 2, reps: Math.min(20, 10 + 2 * w), perLeg: true, secPerRep: 3 };
+      },
+    },
   };
 
   /** Week van iemands opbouw (0 = eerste week). Pauzes tellen niet mee. */
@@ -112,7 +202,7 @@
 
   /** Kiest de oefening voor een bewall van de groep (niet twee keer na elkaar dezelfde). */
   function pickExercise(settings, nowMs, lastId, random = Math.random) {
-    const ids = Object.keys(EXERCISES).filter((id) => id !== lastId);
+    const ids = Object.keys(EXERCISES).filter((id) => id !== lastId && EXERCISES[id].bewall !== false);
     const total = ids.reduce((s, id) => s + EXERCISES[id].weight, 0);
     let r = random() * total;
     for (const id of ids) { r -= EXERCISES[id].weight; if (r < 0) return id; }
