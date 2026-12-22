@@ -69,6 +69,15 @@
         return { variant: "op twee benen", how: "Kleine, snelle sprongetjes op de bal van je voeten, knieën bijna gestrekt, zo kort mogelijk grondcontact. Stop bij pijn in scheen of achillespees.", sets: 2, reps: Math.min(50, 15 + 5 * (w - 3)), secPerRep: 0.5 };
       },
     },
+    jacks: {
+      name: "Jumping jacks",
+      emoji: "🤸",
+      weight: 2,
+      why: "Licht, ritmisch springen: went je kuiten en enkels aan impact en traint je coördinatie.",
+      dose(w) {
+        return { variant: "licht op je voorvoeten", how: "Spring met je benen wijd en klap je armen boven je hoofd, spring terug met je benen samen en armen naast je lichaam. Land zacht op je voorvoeten.", sets: 2, reps: Math.min(50, 20 + 5 * w), secPerRep: 1 };
+      },
+    },
     wallsit: {
       name: "Wallsit",
       emoji: "🧱",
