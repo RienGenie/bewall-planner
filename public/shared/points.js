@@ -30,7 +30,7 @@ function updateStreak(profile, today) {
 
 /**
  * Berekent de punten voor één afgeronde wallsit.
- * ctx: { inBewallWindow, liveParticipants, rewardedToday }
+ * ctx: { inBewallWindow, liveParticipants, what } (what = naam van de oefening, standaard "Wallsit")
  * Geeft { total, breakdown: [{label, points}], streak, firstOfDay } terug.
  */
 function scoreWallsit(profile, today, ctx) {
@@ -42,7 +42,7 @@ function scoreWallsit(profile, today, ctx) {
     return { total: 0, breakdown: [{ label: "Daglimiet bereikt", points: 0 }], streak, firstOfDay, rewardedToday };
   }
 
-  breakdown.push({ label: "Wallsit afgerond", points: POINTS.base });
+  breakdown.push({ label: `${ctx.what || "Wallsit"} afgerond`, points: POINTS.base });
   if (ctx.inBewallWindow) breakdown.push({ label: "Bewall time!", points: POINTS.bewallTime });
   if (firstOfDay && streak > 1) {
     breakdown.push({
