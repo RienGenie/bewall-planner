@@ -46,6 +46,7 @@
           how: `Sta op één been met licht gebogen knie. Na ${perLeg} s hoor je een piep: wissel van been.`,
           seconds: perLeg * 2,
           switchAt: perLeg,
+          sides: ["Linkerbeen", "Rechterbeen"],
           label: `${perLeg} s per been`,
         };
       },
@@ -157,7 +158,7 @@
       why: "Je zijkant houdt je romp recht met een rugzak op ongelijke grond.",
       dose(w) {
         const per = Math.min(60, 20 + 5 * w);
-        return { mode: "timer", variant: "op je onderarm", how: `Op je zij, elleboog onder je schouder, heupen omhoog in een rechte lijn. Na ${per} s hoor je een piep: wissel van kant.`, seconds: per * 2, switchAt: per, label: `${per} s per kant` };
+        return { mode: "timer", variant: "op je onderarm", how: `Op je zij, elleboog onder je schouder, heupen omhoog in een rechte lijn. Na ${per} s hoor je een piep: wissel van kant.`, seconds: per * 2, switchAt: per, sides: ["Linkerkant", "Rechterkant"], label: `${per} s per kant` };
       },
     },
     bridge: {
@@ -188,16 +189,19 @@
     if (ex.unlockWeek && week < ex.unlockWeek) { ex = EXERCISES.calf; realId = "calf"; }
     const d = ex.dose(week);
     const mode = d.mode || "reps";
-    let seconds, label;
+    let seconds, label, sideLabel = null;
     if (mode === "timer") {
       seconds = d.seconds;
       label = d.label || (seconds >= 120 && seconds % 60 === 0 ? `${seconds / 60} minuten` : `${seconds} seconden`);
     } else {
       const total = d.sets * d.reps * (d.perLeg ? 2 : 1);
       seconds = Math.max(10, Math.ceil(total * d.secPerRep * 0.6)); // minimumtijd vóór "Klaar"
-      label = `${d.sets > 1 ? d.sets + " × " : ""}${d.reps}${d.perLeg ? " per been" : ""}`;
+      sideLabel = `${d.sets > 1 ? d.sets + " × " : ""}${d.reps}`;
+      label = `${sideLabel}${d.perLeg ? " per been" : ""}`;
     }
-    return { id: realId, pic: d.pic || realId, name: ex.name, emoji: ex.emoji, why: ex.why, variant: d.variant, how: d.how, mode, seconds, label, switchAt: d.switchAt || null, week };
+    return { id: realId, pic: d.pic || realId, name: ex.name, emoji: ex.emoji, why: ex.why, variant: d.variant, how: d.how, mode, seconds, label, switchAt: d.switchAt || null, week,
+      // twee kanten: elk een eigen teller (timer) of een eigen "Klaar" (herhalingen)
+      sides: d.sides || (d.perLeg ? ["Linkerbeen", "Rechterbeen"] : null), sideLabel: d.perLeg ? sideLabel : null };
   }
 
   /** Kiest de oefening voor een bewall van de groep (niet twee keer na elkaar dezelfde). */
